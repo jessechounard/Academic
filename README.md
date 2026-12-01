@@ -1,7 +1,8 @@
 # Academic
 
-Academic brings back online play for a 2012 turn-based tactics game on Steam
-([app 209270](https://store.steampowered.com/app/209270/)) whose official servers were shut down.
+Academic brings back online play for a 2012
+[turn-based tactics game on Steam](https://store.steampowered.com/app/209270/) whose official
+servers were shut down.
 It is a community-run replacement server, plus a small client file that points the game at it.
 
 Academic is an unofficial fan project. It is not affiliated with or endorsed by the game's

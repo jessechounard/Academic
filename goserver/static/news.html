@@ -34,7 +34,19 @@
     margin-bottom: 14px;
   }
   ul { margin: 6px 0 0 0; padding-left: 22px; }
+  a { color: #ffd75e; }
 </style>
+<script>
+// This page runs in the game's embedded browser, which can't load modern HTTPS sites, so links
+// open in the player's own browser through the game's openExternalLink. If that isn't
+// available, the link does nothing rather than leave a blank page behind.
+function openLink(url) {
+  try { cef.uiapp.openExternalLink(url); } catch (e) {
+    try { parent.cef.uiapp.openExternalLink(url); } catch (e2) {}
+  }
+  return false;
+}
+</script>
 </head>
 <body>
 {{- range .}}

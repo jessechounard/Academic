@@ -1,8 +1,8 @@
 [
   {
-    "id": 1,
-    "date": "November 30, 2026",
+    "id": 2,
+    "date": "December 1, 2026",
     "title": "The Academy is back in session!",
-    "html": "<p>Welcome to Academic, a community-run server. The official servers are gone, so this one keeps the Academy open.</p><ul><li>All teams, avatar packs, uniform colors and challenges are unlocked for everyone.</li><li>Invite friends by nickname, play turns, chat and taunt as before.</li><li>This is a work in progress &mdash; please report anything that misbehaves.</li></ul>"
+    "html": "<p>Welcome to Academic, a community-run server that brings online play back after the official servers shut down.</p><ul><li>Everyone starts fresh: accounts from the old servers are gone, so create a new one.</li><li>Every team, avatar pack, uniform color, and challenge is unlocked for everyone.</li><li>Invite friends by name or use random matchmaking, then play, chat, and taunt as before.</li><li>There's no password reset yet, so keep your password somewhere safe.</li></ul><p>This is a fan project and a work in progress. Found a bug or have an idea? Report it at <a href=\"https://github.com/jessechounard/Academic/issues\" onclick=\"return openLink(this.href)\">github.com/jessechounard/Academic/issues</a> or the <a href=\"https://steamcommunity.com/app/209270/discussions/\" onclick=\"return openLink(this.href)\">Steam discussion page</a>.</p>"
   }
 ]

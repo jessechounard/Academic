@@ -245,7 +245,7 @@ func tlsConfig(certFile, keyFile string) *tls.Config {
 
 func main() {
 	httpsAddr := flag.String("https", "", "HTTPS listen address, using -certs (empty to disable)")
-	httpAddr := flag.String("http", ":8080", "plain HTTP listen address (empty to disable)")
+	httpAddr := flag.String("http", "127.0.0.1:8080", "plain HTTP listen address; this machine only by default (empty to disable)")
 	dbPath := flag.String("db", "data/academic.db", "SQLite database path")
 	certDir := flag.String("certs", "certs", "directory containing server.crt and server.key")
 	staticDir := flag.String("static", "goserver/static", "directory containing news.html")

@@ -13,7 +13,8 @@
  * memory at load time.
  *
  * academic.ini (every key optional):
- *     server = https://example.net/   ; base URL for game and news requests (default: DEFAULT_SERVER)
+ *     server = https://example.net/   ; base URL for game and news requests (default: DEFAULT_SERVER);
+ *                                     ; must be https:// unless it is this machine (localhost)
  *     news   = http://example.net/    ; base URL for the embedded News page (default: server
  *                                     ; with http://, since that browser predates modern TLS)
  *     log    = 1                      ; append request summaries to academic.log
@@ -293,6 +294,12 @@ static char *dupn(const char *s, size_t n) {
     return d;
 }
 
+/* localhost, 127.x.x.x or ::1: plain HTTP to these never leaves the machine. */
+static int is_local(const wchar_t *host) {
+    return !_wcsicmp(host, L"localhost") || !wcsncmp(host, L"127.", 4) || !wcscmp(host, L"::1") ||
+           !wcscmp(host, L"[::1]");
+}
+
 static char *rewrite_url(const char *url) {
     /* The game also builds its libcurl news requests from the patched news base. */
     const char *bases[] = {ORIG_SERVER, ORIG_NEWS, patched_news};
@@ -491,6 +498,13 @@ EXPORT CURLcode curl_easy_perform(CURL *c) {
     if (uc.lpszExtraInfo && uc.dwExtraInfoLength)
         wcsncat(path, uc.lpszExtraInfo, ARRAYSIZE(path) - wcslen(path) - 1);
     int https = uc.nScheme == INTERNET_SCHEME_HTTPS;
+    if (!https && !is_local(host)) {
+        /* Game requests carry passwords and session keys: never send them unencrypted. */
+        rc = CURLE_UNSUPPORTED_PROTOCOL;
+        set_error(c, "plain HTTP is only allowed to this machine; use https://");
+        alog("refused %s: plain HTTP to a remote server", url);
+        goto done;
+    }
 
     conn = WinHttpConnect(session, host, uc.nPort, 0);
     req = conn ? WinHttpOpenRequest(conn, c->form ? L"POST" : L"GET", path, NULL, WINHTTP_NO_REFERER,

@@ -1,0 +1,8 @@
+#define IDD_MAIN 100
+#define IDC_INTRO 101
+#define IDC_PATH 102
+#define IDC_BROWSE 103
+#define IDC_STATUS 104
+#define IDC_INSTALL 105
+#define IDC_UNINSTALL 106
+#define IDR_DLL 200

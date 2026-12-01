@@ -1,0 +1,24 @@
+services:
+  academic:
+    build: .
+    image: academic-server:latest
+    container_name: academic-server # Caddy reaches it by this name
+    restart: unless-stopped
+    volumes:
+      - ./data:/data              # SQLite database and request logs (back this up)
+      - ./static:/app/static:ro   # news.html template and news.json posts (edit in place)
+    networks:
+      - academic-edge
+    # Shared host: keep this service from starving anything else.
+    mem_limit: 128m
+    cpus: 0.5
+    pids_limit: 128
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  academic-edge:
+    external: true

@@ -1,0 +1,23 @@
+#include <windows.h>
+#include "setup.h"
+
+1 RT_MANIFEST "setup.manifest"
+
+/* The DLL that Install writes into the game folder; build it before this. */
+IDR_DLL RCDATA "libcurl.dll"
+
+IDD_MAIN DIALOGEX 0, 0, 300, 136
+STYLE DS_SHELLFONT | DS_MODALFRAME | DS_CENTER | WS_POPUP | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX
+CAPTION "Academic Setup"
+FONT 9, "Segoe UI"
+BEGIN
+    LTEXT "Academic reconnects the game's online play to a community server. It replaces one file in the game folder, libcurl.dll, and Uninstall puts the original back.",
+          IDC_INTRO, 10, 10, 280, 26
+    LTEXT "Game folder:", -1, 10, 42, 280, 9
+    EDITTEXT IDC_PATH, 10, 53, 224, 14, ES_AUTOHSCROLL
+    PUSHBUTTON "Browse...", IDC_BROWSE, 240, 53, 50, 14
+    LTEXT "", IDC_STATUS, 10, 75, 280, 26
+    DEFPUSHBUTTON "Install", IDC_INSTALL, 130, 112, 50, 14
+    PUSHBUTTON "Uninstall", IDC_UNINSTALL, 185, 112, 50, 14
+    PUSHBUTTON "Close", IDCANCEL, 240, 112, 50, 14
+END

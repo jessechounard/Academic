@@ -1,0 +1,12 @@
+# Player data and local certificates -- never commit
+data/
+logs/
+certs/
+
+# Build output
+client/*.dll
+client/*.lib
+client/*.pdb
+goserver/academic-server*
+deploy/academic-server
+*.exe

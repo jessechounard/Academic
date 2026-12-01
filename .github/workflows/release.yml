@@ -1,0 +1,77 @@
+# Builds the client DLL, the installer and the Linux server from a version tag, attests where each
+# file came from, and attaches them to a draft release for review before publishing.
+#
+#   git tag v0.1.0 && git push origin v0.1.0
+#
+# Anyone can check a downloaded file with:
+#   gh attestation verify AcademicSetup.exe --repo jessechounard/Academic
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write     # create the release
+  id-token: write     # sign the build attestations
+  attestations: write
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: mlugg/setup-zig@v2
+        with:
+          version: 0.16.0
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: goserver/go.mod
+          cache-dependency-path: goserver/go.sum
+
+      - name: Build client DLL
+        working-directory: client
+        run: zig cc -target x86-windows-gnu -shared -O2 -s -o libcurl.dll academic.c -lwinhttp
+
+      - name: Build installer
+        working-directory: client
+        run: |
+          zig cc -target x86-windows-gnu -O2 -s -municode -Wl,--subsystem,windows \
+            -DVERSION="\"$GITHUB_REF_NAME\"" -o AcademicSetup.exe setup.c setup.rc -lshell32 -lole32
+
+      - name: Build server
+        working-directory: goserver
+        env: { GOOS: linux, GOARCH: amd64, CGO_ENABLED: "0" }
+        run: go build -trimpath -ldflags "-s -w" -o ../academic-server-linux-amd64 .
+
+      - name: Collect files
+        run: |
+          mkdir dist
+          cp client/AcademicSetup.exe client/libcurl.dll academic-server-linux-amd64 dist/
+          cd dist && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt
+
+      - uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: |
+            dist/AcademicSetup.exe
+            dist/libcurl.dll
+            dist/academic-server-linux-amd64
+
+      - name: Create draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          {
+            echo "**Players:** download \`AcademicSetup.exe\` and run it. To install by hand instead, put"
+            echo "\`libcurl.dll\` in the game folder, replacing the one there."
+            echo
+            echo "Built by GitHub Actions from commit $GITHUB_SHA ([build log]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID))."
+            echo "Check a download with \`gh attestation verify <file> --repo $GITHUB_REPOSITORY\`."
+            echo
+            echo '```'
+            cat dist/SHA256SUMS.txt
+            echo '```'
+          } > notes.md
+          gh release create "$GITHUB_REF_NAME" dist/* --draft --title "Academic $GITHUB_REF_NAME" --notes-file notes.md

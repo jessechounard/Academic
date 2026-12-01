@@ -1,0 +1,16 @@
+# Game traffic: HTTPS with an automatic Let's Encrypt certificate.
+academic.chounard.cloud {
+	reverse_proxy academic-server:8080
+}
+
+# The game's embedded browser (Chrome 17) can't negotiate modern TLS, so the News page alone is
+# served over plain HTTP. Everything else on port 80 is redirected to HTTPS as usual.
+http://academic.chounard.cloud {
+	@news path /News/getHeroAcademyNews
+	handle @news {
+		reverse_proxy academic-server:8080
+	}
+	handle {
+		redir https://{host}{uri} permanent
+	}
+}

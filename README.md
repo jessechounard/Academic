@@ -115,6 +115,10 @@ with Docker and Caddy, including backups.
 
 To post news, add an entry to `news.json` with the next `id`; no restart is needed.
 
+To reset a player's forgotten password, run `goserver/academic-server reset-password <nickname>`
+(add `-db` if the database isn't at the default path). It prints a new random password to send
+them.
+
 To point a game at your server, create `academic.ini` in the game folder (next to the game's exe):
 
 ```

@@ -244,6 +244,11 @@ func tlsConfig(certFile, keyFile string) *tls.Config {
 }
 
 func main() {
+	if len(os.Args) > 1 && os.Args[1] == "reset-password" {
+		resetPassword(os.Args[2:])
+		return
+	}
+
 	httpsAddr := flag.String("https", "", "HTTPS listen address, using -certs (empty to disable)")
 	httpAddr := flag.String("http", "127.0.0.1:8080", "plain HTTP listen address; this machine only by default (empty to disable)")
 	dbPath := flag.String("db", "data/academic.db", "SQLite database path")

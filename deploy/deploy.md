@@ -34,8 +34,22 @@ GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags "-s -w" -o ../
 
 ## Updating
 
-Rebuild the binary, copy it over `/opt/academic/academic-server`, then
-`docker compose up -d --build` in `/opt/academic`. Only this container restarts.
+Rebuild the binary, copy it over `/opt/academic/academic-server`, run
+`chmod 755 academic-server` (a copy from Windows arrives without the executable bit, and the
+container then fails to start), then `docker compose up -d --build` in `/opt/academic`. Only this
+container restarts.
+
+## Resetting a password
+
+The game's Forgot Password isn't supported, so a player who can't log in needs a reset by hand.
+This gives them a random password and prints it; it is safe while the server runs:
+
+```
+docker exec academic-server /app/academic-server reset-password -db /data/academic.db <nickname or email>
+```
+
+Send the player the new password and suggest they choose their own under Settings > Set Password.
+Any device still logged in to that account is signed out.
 
 ## Backups
 
